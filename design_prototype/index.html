@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DietLens · 界面重设计交互原型</title>
+<style>
+:root{
+  --rice:#F6F8F2;      /* 米白：主画布底色 */
+  --paper:#FFFFFF;
+  --leaf:#1E6B4A;      /* 青菜绿：主操作与品牌色 */
+  --leaf-deep:#134A33; /* 深松绿：侧边栏与高对比底 */
+  --celadon:#DDEBDF;   /* 青瓷：柔和状态底 */
+  --yolk:#F2B23A;      /* 蛋黄：已选待确认 / 计划 */
+  --yolk-soft:#FDF1D6;
+  --tomato:#D9493A;    /* 番茄红：过敏 / 临期警示 */
+  --tomato-soft:#FBE4E0;
+  --plum:#6D4C9A;      /* 紫甘蓝：微行动小目标 */
+  --plum-soft:#ECE5F6;
+  --ink:#16302A;
+  --muted:#5A6E65;
+  --line:#E0E8DF;
+  --num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  font-family:"HarmonyOS Sans SC","MiSans","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  font-size:16px;color:var(--ink);background:var(--rice);line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+:focus-visible{outline:3px solid #3C8E66;outline-offset:3px}
+
+/* ---------- 整体框架（连续深绿侧边栏，滚动无断层） ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--leaf-deep) 248px,var(--rice) 248px)}
+.side{position:sticky;top:0;height:100vh;padding:28px 18px 22px;display:flex;flex-direction:column;gap:24px;background:var(--leaf-deep);color:#E6F1EA}
+.brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:-.02em;padding:0 8px;color:#fff}
+.brand-mark{width:40px;height:40px;border-radius:14px;background:var(--yolk);display:grid;place-items:center;color:var(--leaf-deep)}
+.nav,.side-bottom-nav{display:grid;gap:4px}
+.nav button,.side-bottom-nav button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:16px;background:transparent;color:#C9DDD1;font-size:17px;text-align:left;transition:background .15s,color .15s}
+.nav button:hover,.side-bottom-nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button[aria-current=page],.side-bottom-nav button[aria-current=page]{background:#fff;color:var(--leaf-deep);font-weight:650}
+.nav .badge{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:var(--yolk);color:var(--leaf-deep);font:700 13px/24px var(--num);text-align:center}
+.side-bottom{margin-top:auto;display:grid;gap:12px}
+.side-foot{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.08);font-size:13.5px;color:#C7DCD0;line-height:1.5}
+.side-foot strong{display:flex;align-items:center;gap:7px;color:#fff;font-size:14.5px;margin-bottom:4px}
+.side-foot strong .dot{background:var(--yolk)}
+.main{min-width:0;padding:30px clamp(24px,3.4vw,52px) 64px;max-width:1360px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.topbar .date{font-size:15px;color:var(--muted)}
+.topbar h1{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.25}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.screen{display:none}
+.screen.on{display:block;animation:enter .28s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- 按钮与胶囊 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 22px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#B5CCBC;background:#F3F8F3}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.primary:hover{background:var(--leaf-deep);border-color:var(--leaf-deep)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--leaf);padding:0 12px}
+.btn.ghost:hover{background:var(--celadon)}
+.btn.danger{border-color:#F2C4BC;background:#FFF7F6;color:#A62D20}
+.btn.danger:hover{background:var(--tomato-soft)}
+.btn.small{min-height:40px;padding:0 15px;font-size:15px;border-radius:12px}
+.btn.mobile-me{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 15px;border-radius:999px;background:var(--celadon);color:var(--leaf-deep);font-size:15px;font-weight:550;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.chip.warn{background:var(--tomato-soft);color:#9B2A1F}
+.chip.yolk{background:var(--yolk-soft);color:#7A5208}
+.chip.plum{background:var(--plum-soft);color:var(--plum)}
+.chip.line{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.chip.clickable:hover{border-color:var(--leaf)}
+.chip.active{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.chip.warn.active{background:var(--tomato);color:#fff;border-color:var(--tomato)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--celadon);color:var(--leaf-deep)}
+.tag.plan{background:var(--yolk-soft);color:#7A5208}
+.tag.bad{background:var(--tomato-soft);color:#9B2A1F}
+.tag.plum{background:var(--plum-soft);color:var(--plum)}
+.tag.gray{background:#EEF1EC;color:var(--muted)}
+
+.panel{background:var(--paper);border-radius:26px;padding:24px 26px;border:1px solid var(--line)}
+.panel h2{font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.panel h2 .i{color:var(--leaf)}
+.panel .sub{color:var(--muted);font-size:15px;margin-top:4px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* ---------- 轻提示 toast ---------- */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--leaf-deep);color:#fff;padding:13px 22px;border-radius:999px;font-size:15.5px;font-weight:550;box-shadow:0 12px 30px rgba(10,36,24,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;display:flex;align-items:center;gap:10px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 今天（居中大智能体问答 + 紧凑右侧辅助栏） ---------- */
+.today-stage{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px;align-items:start}
+.today-center{display:flex;flex-direction:column;gap:22px;min-width:0}
+.today-rail{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.ask{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:38px 36px 34px;min-height:468px;border-radius:34px;background:linear-gradient(155deg,#1E6B4A 0%,#155238 100%);color:#fff;position:relative;overflow:hidden;box-shadow:0 20px 44px rgba(19,74,51,.16)}
+.ask::before{content:"";position:absolute;left:-70px;top:-90px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.ask::after{content:"";position:absolute;right:-60px;bottom:-80px;width:300px;height:300px;border-radius:50%;background:rgba(242,178,58,.16);pointer-events:none}
+.ask-badge{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.13);color:#EBF5EE;font-size:14px;font-weight:600}
+.ask-badge .dot{background:var(--yolk)}
+.ask h2{position:relative;z-index:1;font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.25;max-width:16em}
+.ask p{position:relative;z-index:1;color:#D4E7DC;font-size:16.5px;max-width:34em}
+.composer{position:relative;z-index:1;background:#fff;border-radius:24px;padding:20px 20px 14px 24px;color:var(--ink);box-shadow:0 18px 40px rgba(8,40,26,.24)}
+.composer textarea{width:100%;border:0;outline:0;resize:none;font-size:18.5px;line-height:1.6;min-height:84px;background:transparent}
+.composer textarea::placeholder{color:#86978F}
+.composer .tools{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tool{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:12px;border:0;background:#F1F5F1;color:var(--leaf-deep);font-size:15px;font-weight:550;white-space:nowrap}
+.tool:hover{background:var(--celadon)}
+.send{margin-left:auto;width:50px;height:50px;border-radius:16px;border:0;background:var(--yolk);color:var(--leaf-deep);display:grid;place-items:center}
+.send:hover{background:#E8A11F}
+.quick{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+.quick button{min-height:42px;padding:0 17px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:15px}
+.quick button:hover{background:rgba(255,255,255,.2)}
+.agent-note{position:relative;z-index:1;display:flex;gap:16px;flex-wrap:wrap;padding-top:6px;font-size:14px;color:#CBE2D4}
+.agent-note span{display:inline-flex;align-items:center;gap:6px}
+
+.rail-card{background:var(--paper);border-radius:22px;padding:18px 20px;border:1px solid var(--line)}
+.rail-card h2{font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rail-card h2 .i{width:19px;height:19px;color:var(--leaf)}
+.plate-card{background:linear-gradient(160deg,#EAF3EC 0%,#F7F9F4 78%);display:flex;flex-direction:column;align-items:center}
+.plate-card .head{width:100%;display:flex;align-items:center;justify-content:space-between}
+.plate{width:100%;max-width:228px;margin:8px 0 4px}
+.plate .sector{cursor:pointer;transition:transform .18s;transform-origin:180px 180px}
+.plate .sector:hover{transform:scale(1.022)}
+.plate text{font-family:inherit;pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .dot{width:8px;height:8px}
+
+.pending-meal{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border-radius:16px;background:var(--rice)}
+.bowl{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.pending-meal h3{font-size:15.5px;line-height:1.35}
+.pending-meal p{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rail-card .btn.small{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.micro{display:flex;align-items:center;gap:11px;margin-top:12px;padding:11px 12px;border-radius:16px;background:var(--plum-soft)}
+.micro strong{display:block;font-size:13.5px;color:#3E2A63;line-height:1.35}
+.micro span{font-size:12.5px;color:#685788}
+.micro-choices{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
+.micro-choices.open{display:flex}
+.micro-choices .chip{min-height:32px;padding:0 11px;font-size:13px}
+.ring{flex:none}
+.ingredients{display:grid;gap:8px;margin-top:12px}
+.ing{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.ing .bar{flex:1;height:8px;border-radius:5px;background:#EEF2EC;overflow:hidden}
+.ing .bar i{display:block;height:100%;border-radius:5px}
+.ing em{font-style:normal;font-size:12.5px;color:var(--muted);min-width:60px;text-align:right}
+.fridge{display:grid;gap:8px;margin-top:12px}
+.fridge-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:14px;background:var(--rice);cursor:pointer}
+.fridge-item:hover{background:#ECF2EA}
+.days{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;text-align:center;line-height:1.05;flex:none}
+.days b{font:700 18px/1 var(--num)}
+.days small{font-size:10.5px;display:block}
+.fridge-item h3{font-size:14.5px}
+.fridge-item p{font-size:12.5px;color:var(--muted)}
+
+.center-subgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.week-mini{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:center}
+.week-mini .big{font:700 46px/1 var(--num);color:var(--leaf)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:102px}
+.bar-day{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-day .stack{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;gap:3px}
+.bar-day .stack i{display:block;height:20px;border-radius:6px}
+.bar-day span{font-size:13px;color:var(--muted)}
+.bar-day.today span{color:var(--leaf);font-weight:700}
+
+/* ---------- 选餐对话 ---------- */
+.chat-wrap{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
+.thread{display:flex;flex-direction:column;gap:16px}
+.msg-user{align-self:flex-end;max-width:74%;background:var(--leaf);color:#fff;padding:14px 20px;border-radius:24px 24px 6px 24px;font-size:17.5px}
+.msg-bot{display:flex;gap:14px;align-items:flex-start;max-width:88%}
+.avatar{width:44px;height:44px;border-radius:15px;background:var(--yolk);display:grid;place-items:center;color:var(--leaf-deep);flex:none}
+.msg-bot .bubble{background:#fff;border:1px solid var(--line);padding:14px 20px;border-radius:6px 24px 24px 24px;font-size:17px}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-left:58px}
+.offer{background:#fff;border-radius:26px;border:1.5px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,box-shadow .18s}
+.offer.best{border-color:var(--leaf);box-shadow:0 14px 32px rgba(30,107,74,.14)}
+.offer.picked{border-color:var(--leaf);background:#F8FCF9}
+.offer-art{height:132px;display:grid;place-items:center;position:relative}
+.offer-art .tag{position:absolute;left:16px;top:16px}
+.offer-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.offer-body h3{font-size:22px;letter-spacing:-.02em}
+.facts{display:flex;gap:16px;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink);font:700 18px var(--num);margin-right:2px}
+.offer-body .why{font-size:15px;color:#3C524A;background:var(--rice);padding:10px 14px;border-radius:14px}
+.offer-body .btn{margin-top:auto}
+.pick-confirm{margin-left:58px;padding:18px 22px;border-radius:22px;background:var(--celadon);color:var(--leaf-deep);display:none;align-items:center;justify-content:space-between;gap:14px}
+.pick-confirm.show{display:flex}
+.checks{display:grid;gap:12px;margin-top:16px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--rice)}
+.check .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.check strong{display:block;font-size:15.5px}
+.check span{font-size:14px;color:var(--muted)}
+.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+.switch{width:52px;height:30px;border-radius:15px;background:var(--leaf);position:relative;flex:none;border:0;transition:background .15s}
+.switch::after{content:"";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch.off{background:#CBD6CE}
+.switch.off::after{transform:translateX(-22px)}
+
+/* ---------- 食品核对 ---------- */
+.food-layout{display:grid;grid-template-columns:380px 1fr;gap:26px;align-items:start}
+.search-big{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:6px 6px 6px 16px;margin-bottom:20px}
+.search-big input{flex:1;border:0;outline:0;font-size:16.5px;min-height:44px;background:transparent;min-width:0}
+.search-big:focus-within{border-color:var(--leaf)}
+.drop{border:2px dashed #B9CFBF;border-radius:26px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:14px}
+.drop img{width:100%;border-radius:18px;display:block;aspect-ratio:4/3;object-fit:cover}
+.drop .hint{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.common{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.result-head h2{font-size:28px;letter-spacing:-.02em}
+.alert-strip{display:flex;gap:14px;align-items:center;margin:18px 0;padding:16px 18px;border-radius:20px;background:var(--tomato-soft);color:#7E2117}
+.alert-strip.safe{background:var(--celadon);color:var(--leaf-deep)}
+.alert-strip .ic{width:44px;height:44px;border-radius:14px;background:var(--tomato);color:#fff;display:grid;place-items:center;flex:none}
+.alert-strip.safe .ic{background:var(--leaf)}
+.alert-strip strong{display:block;font-size:17px}
+.kcal{display:grid;grid-template-columns:180px 1fr;gap:26px;align-items:center;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kcal .big{font:700 54px/1 var(--num);color:var(--ink)}
+.kcal .big small{font-size:18px;color:var(--muted);margin-left:4px}
+.macro{display:flex;height:22px;border-radius:11px;overflow:hidden;gap:3px}
+.macro i{display:block;transition:flex .25s}
+.macro-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.macro-legend div{font-size:14.5px;color:var(--muted)}
+.macro-legend b{display:block;font:700 22px var(--num);color:var(--ink)}
+.ing-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* ---------- 饮食计划 ---------- */
+.weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:22px}
+.wday{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:12px 0 14px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.wday:hover{border-color:#B5CCBC}
+.wday small{display:block;font-size:13.5px;color:var(--muted)}
+.wday b{font:700 24px/1.3 var(--num)}
+.wday .pips{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.wday .pips i{width:7px;height:7px;border-radius:50%;background:#DCE3DC}
+.wday.sel{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.wday.sel small{color:#CFE4D7}
+.plan-layout{display:grid;grid-template-columns:1fr 380px;gap:26px;align-items:start}
+.meal-row{display:grid;grid-template-columns:92px 1fr auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.meal-row:last-child{border-bottom:0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--muted)}
+.slot .bowl{width:54px;height:54px;border-radius:17px}
+.meal-row h3{font-size:19px}
+.meal-row p{font-size:14.5px;color:var(--muted)}
+.meal-row.replaced h3{text-decoration:line-through;color:#9AA8A0}
+.shop-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.shop-item:last-child{border-bottom:0}
+.shop-item .bar{grid-column:1/-1;height:8px;border-radius:5px;background:#EEF2EC;overflow:hidden}
+.shop-item .bar i{display:block;height:100%}
+.shop-item strong{font-size:16.5px}
+.shop-item span{font-size:14.5px;color:var(--muted)}
+
+/* ---------- 家里的食材 ---------- */
+.shelves{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.shelf h2 small{font-weight:500;color:var(--muted);font-size:15px;margin-left:4px}
+.inv{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.inv:last-child{border-bottom:0}
+.inv .food{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:700;font-size:18px}
+.inv h3{font-size:17px}
+.inv .life{height:8px;border-radius:5px;background:#EEF2EC;margin-top:8px;overflow:hidden;max-width:260px}
+.inv .life i{display:block;height:100%;border-radius:5px}
+.inv .qty{text-align:right;font:700 20px var(--num)}
+.inv .qty small{display:block;font:500 13px var(--num);color:var(--muted)}
+
+/* ---------- 饮食回顾 ---------- */
+.seg{display:inline-flex;background:#E9EFE8;border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;min-height:42px;padding:0 20px;border-radius:12px;font-size:15.5px;color:var(--muted);font-weight:600}
+.seg button.on{background:#fff;color:var(--leaf-deep);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.review-top{display:grid;grid-template-columns:300px 1fr;gap:22px;margin-top:20px}
+.star{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;background:var(--plum);color:#fff;border-color:var(--plum)}
+.star p{color:#E3D9F2;font-size:15px}
+.chart-box{position:relative;margin-top:18px}
+.chart-guides{position:absolute;inset:0 0 28px 0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.chart-guides span{border-bottom:1px dashed #E8EEE7;font-size:12px;color:#95A59D;line-height:1;padding-bottom:2px}
+.chart{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);gap:18px;align-items:end;height:210px;padding:12px 0 4px 28px;border-bottom:1.5px solid var(--line)}
+.chart .col{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:100%}
+.chart .col i{width:22px;border-radius:8px 8px 4px 4px;display:block;position:relative;transition:height .25s}
+.chart-x{display:grid;grid-template-columns:repeat(7,1fr);gap:18px;padding-left:28px;text-align:center;font-size:14px;color:var(--muted);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.stat{padding:18px 22px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.stat b{display:block;font:700 34px/1.1 var(--num)}
+.stat span{font-size:14.5px;color:var(--muted)}
+.tl{margin-top:22px}
+.tl-item{display:grid;grid-template-columns:76px 22px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border-bottom:0}
+.tl-item .when{font-size:15px;font-weight:650;text-align:right;line-height:1.3;color:var(--ink)}
+.tl-item .when small{display:block;color:var(--muted);font-weight:500;font-size:13.5px}
+.tl-item .pin{width:14px;height:14px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px currentColor}
+.tl-item h3{font-size:16.5px;font-weight:600;color:var(--ink)}
+.tl-item p{font-size:14.5px;color:var(--muted)}
+
+/* ---------- 我的偏好 ---------- */
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.pref{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.consent{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.consent:last-child{border-bottom:0}
+.consent strong{display:block;font-size:16.5px}
+.consent span{font-size:14.5px;color:var(--muted)}
+.data-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .today-stage,.chat-wrap,.plan-layout,.food-layout{grid-template-columns:1fr}
+  .today-rail{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;background:var(--rice)}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20;gap:0;box-shadow:0 -8px 24px rgba(10,36,24,.18)}
+  .brand,.side-bottom{display:none}
+  .nav{grid-template-columns:repeat(5,1fr);width:100%}
+  .nav button{flex-direction:column;gap:2px;min-height:56px;padding:4px;font-size:12px;justify-content:center;border-radius:14px;position:relative}
+  .nav .badge{position:absolute;top:4px;right:10px;min-width:18px;height:18px;line-height:18px;font-size:11px;margin:0}
+  .btn.mobile-me{display:inline-flex;padding:0 10px;min-height:40px}
+  .main{padding:20px 18px 104px}
+  .topbar{align-items:flex-start}
+  .topbar h1{font-size:25px;white-space:nowrap}
+  .topbar-right .btn:not(.mobile-me){min-height:40px;padding:0 14px;font-size:14.5px}
+  .today-rail,.center-subgrid,.review-top,.week-mini,.shelves,.profile-grid,.kcal{grid-template-columns:1fr}
+  .ask{padding:26px 20px;min-height:auto}
+  .ask h2{font-size:25px}
+  .tool{padding:0 11px;font-size:13.5px}
+  .offers{grid-template-columns:1fr;margin-left:0}
+  .pick-confirm{margin-left:0;flex-direction:column;align-items:flex-start}
+  .stats{grid-template-columns:1fr}
+  .weekstrip{gap:6px}
+  .wday b{font-size:19px}
+  .tl-item{grid-template-columns:56px 18px 1fr;gap:10px}
+  .tl-item > :last-child{grid-column:3;justify-self:start;margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M4 12h16c0 4.8-3.6 8-8 8s-8-3.2-8-8zM9 8.5c0-1 .8-1.5.8-2.5M12 8.5c0-1 .8-1.5.8-2.5M15 8.5c0-1 .8-1.5.8-2.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v15H4V5a1 1 0 0 1 1-1zM4 11h16M9 7.5h2M9 14.5h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M10 20V5M15 20v-7M20 20v-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="4" y="6.5" width="16" height="12" rx="2.5"/><path d="M15.5 12.5h2M4 9.5h16"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19h4L19 9l-4-4L5 15z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M4 5h2l2 10h10l2-7H7.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 14h20c0 6-4.5 10-10 10S4 20 4 14z" fill="#134A33"/>
+          <path d="M13 12C13 8.2 10.4 5.8 6.8 5.5c.3 3.6 2.7 6.5 6.2 6.5z" fill="#134A33"/>
+          <path d="M15 12c0-4 2.8-6.6 6.8-7-.3 4-3 7-6.8 7z" fill="#2F8A5E"/>
+        </svg>
+      </span>DietLens
+    </div>
+    <nav class="nav" aria-label="主要页面">
+      <button data-go="today" aria-current="page"><svg class="i"><use href="#i-bowl"/></svg>今日饮食</button>
+      <button data-go="plan"><svg class="i"><use href="#i-cal"/></svg>饮食计划</button>
+      <button data-go="food"><svg class="i"><use href="#i-scan"/></svg>食品核对</button>
+      <button data-go="pantry"><svg class="i"><use href="#i-box"/></svg>食材库存<span class="badge">2</span></button>
+      <button data-go="review"><svg class="i"><use href="#i-chart"/></svg>饮食回顾</button>
+    </nav>
+    <div class="side-bottom">
+      <div class="side-foot"><strong><i class="dot"></i>已避开：花生、坚果</strong>推荐与识图都会先按过敏清单核对。</div>
+      <div class="side-bottom-nav">
+        <button data-go="me"><svg class="i"><use href="#i-gear"/></svg>设置</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+  <!-- ===================== 1. 今天 ===================== -->
+  <section class="screen on" id="today">
+    <div class="topbar">
+      <div><p class="date">12 月 18 日，星期五</p><h1>下午好，小林</h1></div>
+      <div class="topbar-right">
+        <button class="btn small mobile-me" data-go="me" aria-label="设置"><svg class="i"><use href="#i-gear"/></svg></button>
+        <button class="btn" data-go="review" data-toast="已打开用餐记录，可以补记这一餐"><svg class="i"><use href="#i-pen"/></svg>记一餐</button>
+      </div>
+    </div>
+
+    <div class="today-stage">
+      <!-- 中央核心：AI 饮食智能体问答主舞台 -->
+      <div class="today-center">
+        <div class="ask">
+          <span class="ask-badge"><i class="dot"></i>DietLens 饮食智能体 · 已结合你的口味、过敏史与近期反馈</span>
+          <h2>晚饭想好吃什么了吗？</h2>
+          <p>说说手边的选择、预算或此刻的状态，也可以直接拍菜单。我会先避开花生和坚果，只给容易做到的小建议。</p>
+          <div class="composer">
+            <textarea id="home-input" rows="3" placeholder="比如：楼下有番茄牛腩面、麻辣香锅和鸡肉饭，预算 30 元，今天有点赶时间，想吃热乎的"></textarea>
+            <div class="tools">
+              <button class="tool" data-go="food"><svg class="i"><use href="#i-camera"/></svg>拍照识别</button>
+              <button class="tool" data-go="choose"><svg class="i"><use href="#i-list"/></svg>手动选餐</button>
+              <button class="send" id="home-send" aria-label="发送"><svg class="i"><use href="#i-up"/></svg></button>
+            </div>
+          </div>
+          <div class="quick">
+            <button data-prompt="楼下有番茄牛腩面、麻辣香锅和鸡肉饭，预算 30 元，想吃热乎的">番茄面还是鸡肉饭？</button>
+            <button data-prompt="刚吃了一碗热汤面，帮我记下来">刚吃了一碗热汤面</button>
+            <button data-prompt="冰箱里的菠菜快到期了，晚饭怎么吃掉">冰箱里的菠菜怎么吃掉</button>
+          </div>
+          <div class="agent-note">
+            <span><svg class="i" style="width:16px;height:16px"><use href="#i-shield"/></svg>不编造配料与营养</span>
+            <span><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg>每步建议都可查看依据并由你确认</span>
+          </div>
+        </div>
+
+        <div class="panel week-mini">
+          <div>
+            <h2><svg class="i"><use href="#i-chart"/></svg>本周进度</h2>
+            <div class="row" style="margin-top:10px;align-items:flex-end;gap:8px"><span class="big" id="week-rec-count">11</span><span style="font-size:14.5px;color:var(--muted);padding-bottom:5px">顿已记录 · 计划内 8 顿</span></div>
+            <button class="btn small" style="margin-top:12px" data-go="review">完整回顾</button>
+          </div>
+          <div>
+            <div class="bars">
+              <div class="bar-day"><div class="stack"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i><i style="background:#F2B23A"></i></div><span>周一</span></div>
+              <div class="bar-day"><div class="stack"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i></div><span>周二</span></div>
+              <div class="bar-day"><div class="stack"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i></div><span>周三</span></div>
+              <div class="bar-day"><div class="stack"><i style="background:#2F8A5E"></i><i style="background:#F2B23A"></i></div><span>周四</span></div>
+              <div class="bar-day today"><div class="stack" id="today-stack"><i style="background:#2F8A5E"></i><i id="today-bar-lunch" style="background:#F2B23A"></i><i style="background:#E9EEE8;outline:1.5px dashed #B6C8BA;outline-offset:-1.5px"></i></div><span>今天</span></div>
+              <div class="bar-day"><div class="stack"><i style="background:#E9EEE8"></i></div><span>周六</span></div>
+              <div class="bar-day"><div class="stack"><i style="background:#E9EEE8"></i></div><span>周日</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-subgrid">
+          <div class="rail-card">
+            <div class="between"><h2><svg class="i"><use href="#i-cal"/></svg>明天的计划</h2><button class="btn ghost small" data-go="plan">改计划</button></div>
+            <p style="margin-top:8px;font-size:17px;color:var(--ink);font-weight:700">周六午餐 · 香煎鸡胸沙拉</p>
+            <p style="font-size:13.5px;color:var(--muted)">12 月 19 日 · 1 人份</p>
+            <div class="ingredients">
+              <div class="ing"><span style="width:58px;white-space:nowrap">鸡胸肉</span><div class="bar"><i style="width:0"></i></div><em>还差 150g</em></div>
+              <div class="ing"><span style="width:58px;white-space:nowrap">樱桃番茄</span><div class="bar"><i style="width:100%;background:#2F8A5E"></i></div><em>家里够</em></div>
+              <div class="ing"><span style="width:58px;white-space:nowrap">生菜</span><div class="bar"><i style="width:0"></i></div><em>需要买</em></div>
+            </div>
+          </div>
+          <div class="rail-card">
+            <div class="between"><h2><svg class="i"><use href="#i-box"/></svg>冰箱临期提醒</h2><button class="btn ghost small" data-go="pantry">全部</button></div>
+            <div class="fridge">
+              <div class="fridge-item" data-go="pantry"><div class="days" style="background:var(--tomato-soft);color:#9B2A1F"><div><b>1</b><small>天</small></div></div><div><h3>纯牛奶 2 盒</h3><p>明天到期，早餐可用</p></div></div>
+              <div class="fridge-item" data-go="pantry"><div class="days" style="background:var(--yolk-soft);color:#7A5208"><div><b>2</b><small>天</small></div></div><div><h3>菠菜 300g</h3><p>后天到期，适合加菜</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧紧凑辅助栏：餐盘状态 + 待补一句与小目标 -->
+      <aside class="today-rail">
+        <div class="rail-card plate-card">
+          <div class="head"><h2>今天的餐盘</h2><span class="tag ok" id="plate-status">还差 2 顿</span></div>
+          <svg class="plate" viewBox="0 0 360 360" role="img" aria-label="今天的早午晚三餐状态">
+            <circle cx="180" cy="180" r="174" fill="#fff" stroke="#D5E3D8" stroke-width="2"/>
+            <circle cx="180" cy="180" r="166" fill="none" stroke="#EEF4EF" stroke-width="6"/>
+            <g class="sector" id="sec-breakfast" data-go="review">
+              <path d="M180 180 L180 22 A158 158 0 0 1 316.8 259 Z" fill="#2F8A5E" stroke="#fff" stroke-width="6"/>
+              <text x="268" y="116" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">早餐</text>
+              <text x="268" y="140" text-anchor="middle" fill="#E1F2E7" font-size="14">燕麦牛奶杯</text>
+              <text x="268" y="160" text-anchor="middle" fill="#CFE9D9" font-size="12.5">已记录</text>
+            </g>
+            <g class="sector" id="sec-lunch">
+              <path id="lunch-arc" d="M180 180 L316.8 259 A158 158 0 0 1 43.2 259 Z" fill="#F2B23A" stroke="#fff" stroke-width="6"/>
+              <text id="lunch-t1" x="180" y="279" text-anchor="middle" fill="#4D3406" font-size="16" font-weight="700">午餐</text>
+              <text id="lunch-t2" x="180" y="302" text-anchor="middle" fill="#5E420C" font-size="14">香煎鸡胸沙拉</text>
+              <text id="lunch-t3" x="180" y="322" text-anchor="middle" fill="#6E5113" font-size="12.5">选好了，待确认</text>
+            </g>
+            <g class="sector" id="sec-dinner" data-go="choose">
+              <path d="M180 180 L43.2 259 A158 158 0 0 1 180 22 Z" fill="#F3F6F2" stroke="#fff" stroke-width="6"/>
+              <path d="M180 180 L43.2 259 A158 158 0 0 1 180 22 Z" fill="none" stroke="#B7CBBF" stroke-width="2" stroke-dasharray="6 6"/>
+              <text x="92" y="120" text-anchor="middle" fill="#3E5A4D" font-size="16" font-weight="700">晚餐</text>
+              <text x="92" y="143" text-anchor="middle" fill="#6C8076" font-size="14">还没想好</text>
+              <text x="92" y="166" text-anchor="middle" fill="#1E6B4A" font-size="14" font-weight="700">点我选一下</text>
+            </g>
+            <circle cx="180" cy="180" r="58" fill="#fff" stroke="#E4ECE5" stroke-width="2"/>
+            <text id="plate-count" x="180" y="178" text-anchor="middle" font-size="34" font-weight="700" fill="#16302A" style="font-family:Bahnschrift,'DIN Alternate',sans-serif">1/3</text>
+            <text x="180" y="200" text-anchor="middle" font-size="13.5" fill="#5A6E65">已记录</text>
+          </svg>
+          <div class="legend"><span><i class="dot" style="background:#2F8A5E"></i>已记录</span><span><i class="dot" style="background:#F2B23A"></i>待确认</span><span><i class="dot" style="background:#DCE3DC;outline:1.5px dashed #9FB5A6"></i>未定</span></div>
+        </div>
+
+        <div class="rail-card" id="pending-panel">
+          <div class="between"><h2><svg class="i"><use href="#i-bell"/></svg>等你补一句</h2><span class="tag plan" id="pending-badge">2 件</span></div>
+          <div id="pending-lunch-wrap">
+            <div class="pending-meal">
+              <div class="bowl" style="background:var(--yolk-soft)"><svg width="30" height="30" viewBox="0 0 40 40"><path d="M5 18h30c0 9-7 15-15 15S5 27 5 18z" fill="#F2B23A"/><circle cx="14" cy="14" r="4" fill="#5BAA6F"/><circle cx="22" cy="12" r="4.5" fill="#E0533D"/><circle cx="28" cy="15" r="3.5" fill="#8CC46B"/></svg></div>
+              <div><h3>午餐选了香煎鸡胸沙拉</h3><p>12:10 选定，待确认实际吃了什么</p></div>
+            </div>
+            <div class="actions">
+              <button class="btn primary small" id="confirm-lunch">吃过了，记下</button>
+              <button class="btn small" data-go="review" data-toast="已打开记餐页，可以改记实际吃的那道菜">吃了别的</button>
+              <button class="btn ghost small" id="dismiss-lunch">不记</button>
+            </div>
+          </div>
+          <div class="micro" id="micro-card">
+            <svg class="ring" width="46" height="46" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#D9CCEB" stroke-width="6"/><circle id="micro-arc" cx="29" cy="29" r="24" fill="none" stroke="#6D4C9A" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="113" transform="rotate(-90 29 29)"/><text id="micro-txt" x="29" y="34" text-anchor="middle" font-size="14.5" font-weight="700" fill="#3E2A63" style="font-family:Bahnschrift,sans-serif">6h</text></svg>
+            <div style="flex:1">
+              <strong>小目标：先吃几口菜再吃主食</strong>
+              <span id="micro-sub">还剩 6 小时反馈</span>
+              <div class="micro-choices" id="micro-choices">
+                <button class="chip plum clickable" data-micro="做到了">做到了</button>
+                <button class="chip line clickable" data-micro="做了一部分">一部分</button>
+                <button class="chip line clickable" data-micro="没做">没做</button>
+              </div>
+            </div>
+            <button class="btn small" id="micro-btn" style="background:#fff;border-color:#D9CCEB;color:var(--plum)">反馈</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== 1b. 今日饮食 · 选餐对话子视图 ===================== -->
+  <section class="screen" id="choose">
+    <div class="topbar">
+      <div>
+        <button class="btn ghost small" style="padding-left:0;margin-bottom:4px" data-go="today"><svg class="i"><use href="#i-back"/></svg>返回今日饮食</button>
+        <h1>帮我选一顿晚饭</h1>
+      </div>
+      <button class="btn" data-toast="可切换为手动填写餐次、选项与预算"><svg class="i"><use href="#i-list"/></svg>改成手动填写</button>
+    </div>
+    <div class="chat-wrap">
+      <div class="thread">
+        <div class="msg-user" id="chat-user-msg">楼下有番茄牛腩面、麻辣香锅和鸡肉饭，预算 30 元，想吃热乎的</div>
+        <div class="msg-bot"><span class="avatar"><svg class="i"><use href="#i-leaf"/></svg></span><div class="bubble">麻辣香锅里常有花生和腰果，先帮你去掉了。剩下两道都在预算内，我更推荐番茄牛腩面，热汤、出餐也快。</div></div>
+        <div class="offers">
+          <article class="offer best" data-dish="番茄牛腩面">
+            <div class="offer-art" style="background:linear-gradient(135deg,#FCE6D2,#F9D2B0)">
+              <span class="tag ok">更推荐</span>
+              <svg width="136" height="98" viewBox="0 0 136 98"><ellipse cx="68" cy="44" rx="56" ry="13" fill="#DD503A"/><path d="M12 44h112c0 26-25 45-56 45S12 70 12 44z" fill="#fff" stroke="#E5D5C5" stroke-width="2.5"/><path d="M24 41c10-6 22 4 32-2s20 4 30-1 18 2 26 1" stroke="#F6C46B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="39" r="7.5" fill="#924227"/><circle cx="82" cy="37" r="8" fill="#924227"/><circle cx="64" cy="35" r="4.5" fill="#4E9E63"/></svg>
+            </div>
+            <div class="offer-body">
+              <h3>番茄牛腩面</h3>
+              <div class="facts"><span><b>26</b>元</span><span><b>10</b>分钟出餐</span><span>热汤</span></div>
+              <p class="why">符合你说的“想吃热乎的”，番茄酸甜也是你常选的口味。</p>
+              <button class="btn primary pick-btn" data-dish="番茄牛腩面">就吃这个</button>
+            </div>
+          </article>
+          <article class="offer" data-dish="鸡肉饭">
+            <div class="offer-art" style="background:linear-gradient(135deg,#FBF0D3,#F4DDA2)">
+              <svg width="136" height="98" viewBox="0 0 136 98"><path d="M12 45h112c0 26-25 44-56 44S12 71 12 45z" fill="#fff" stroke="#DECFA8" stroke-width="2.5"/><ellipse cx="68" cy="45" rx="56" ry="13" fill="#FAF4E4" stroke="#E8DCBE" stroke-width="1.5"/><ellipse cx="48" cy="42" rx="24" ry="8" fill="#FFFFFF" stroke="#E9E0C9"/><path d="M68 35c10-5 24-4 34 3l-5 9H69z" fill="#C98332"/><path d="M74 37l20 1M76 41l18 1" stroke="#A6651D" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="40" r="6" fill="#4E9E63"/><circle cx="46" cy="36" r="4.5" fill="#68B579"/></svg>
+            </div>
+            <div class="offer-body">
+              <h3>鸡肉饭</h3>
+              <div class="facts"><span><b>22</b>元</span><span><b>6</b>分钟出餐</span><span>高蛋白</span></div>
+              <p class="why">更便宜也更快，不过不是汤品。</p>
+              <button class="btn pick-btn" data-dish="鸡肉饭">选这个</button>
+            </div>
+          </article>
+        </div>
+        <div class="pick-confirm" id="pick-confirm">
+          <div><strong id="pick-confirm-title" style="display:block;font-size:17px">已记下你的选择</strong><span id="pick-confirm-sub" style="font-size:14.5px">吃过之后再由你确认实际吃了什么。</span></div>
+          <button class="btn primary small" data-go="today">回到今天</button>
+        </div>
+        <div class="composer" style="margin-top:6px;box-shadow:none;border:1.5px solid var(--line)">
+          <textarea rows="1" placeholder="接着说，比如“换一个”或“我吃过了”"></textarea>
+          <div class="tools"><button class="tool" data-go="food"><svg class="i"><use href="#i-camera"/></svg>拍菜单</button><button class="send" data-toast="真实运行中将由千问对话模型继续回复" aria-label="发送"><svg class="i"><use href="#i-up"/></svg></button></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2><svg class="i"><use href="#i-shield"/></svg>我是怎么判断的</h2>
+        <div class="checks">
+          <div class="check"><span class="ic" style="background:var(--tomato-soft);color:var(--tomato)"><svg class="i"><use href="#i-alert"/></svg></span><div><strong>去掉了麻辣香锅</strong><span>可能含花生、腰果，和你的过敏清单冲突</span></div></div>
+          <div class="check"><span class="ic" style="background:var(--celadon);color:var(--leaf)"><svg class="i"><use href="#i-wallet"/></svg></span><div><strong>预算 30 元以内</strong><span>两道菜都符合</span></div></div>
+          <div class="check"><span class="ic" style="background:var(--yolk-soft);color:#9A6A0B"><svg class="i"><use href="#i-clock"/></svg></span><div><strong>出餐时间</strong><span>按店家标注，最终以现场为准</span></div></div>
+        </div>
+        <div class="toggle-line">
+          <div><strong style="display:block;font-size:16px">顺便定个小目标</strong><span style="font-size:14px;color:var(--muted)">比如“先吃几口菜”，24 小时内反馈</span></div>
+          <button class="switch off" id="choose-coach" aria-pressed="false" aria-label="开启小目标"></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== 3. 食品核对 ===================== -->
+  <section class="screen" id="food">
+    <div class="topbar">
+      <div><p class="date">查营养，也查过敏原</p><h1>这个能吃吗？</h1></div>
+    </div>
+    <div class="food-layout">
+      <div>
+        <div class="search-big"><svg class="i" style="color:var(--muted)"><use href="#i-scan"/></svg><input id="food-q" placeholder="搜食物，如燕麦、鸡胸肉"><button class="btn primary small" id="food-search-btn">查询</button></div>
+        <div class="drop">
+          <img src="assets/bento.jpg" alt="上传的便当照片">
+          <div class="between"><span class="hint"><svg class="i"><use href="#i-camera"/></svg>便当.jpg，已识别</span><button class="btn small" data-food="bento">看整份便当</button></div>
+        </div>
+        <p style="font-size:15px;color:var(--muted);margin-top:18px">常查的食物（点一下看卡片切换）</p>
+        <div class="common">
+          <button class="chip line clickable" data-food="燕麦">燕麦</button>
+          <button class="chip line clickable" data-food="鸡蛋">鸡蛋</button>
+          <button class="chip line clickable" data-food="牛奶">牛奶</button>
+          <button class="chip line clickable" data-food="鸡胸肉">鸡胸肉</button>
+          <button class="chip line clickable" data-food="西兰花">西兰花</button>
+          <button class="chip line clickable" data-food="杏仁">杏仁</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:28px 30px">
+        <div class="result-head">
+          <div><h2 id="f-title">水果鸡胸便当</h2><p class="sub" id="f-sub">菜品照片，图片识别结果，请对照实物</p></div>
+          <span class="tag bad" id="f-badge"><svg class="i" style="width:16px;height:16px"><use href="#i-alert"/></svg>含你的过敏原</span>
+        </div>
+        <div class="alert-strip" id="f-alert">
+          <span class="ic"><svg class="i" id="f-alert-icon"><use href="#i-alert"/></svg></span>
+          <div><strong id="f-alert-title">看到了杏仁，属于坚果</strong><span id="f-alert-body">你的过敏清单里有“坚果”，建议把杏仁挑出来，或者换一份。</span></div>
+        </div>
+        <div class="kcal">
+          <div><span class="big" id="f-kcal">186<small>千卡</small></span><p class="sub">每 100 克参考</p></div>
+          <div>
+            <div class="macro"><i id="m-p" style="flex:28;background:#2F8A5E"></i><i id="m-f" style="flex:22;background:#F2B23A"></i><i id="m-c" style="flex:50;background:#9CC9AE"></i></div>
+            <div class="macro-legend">
+              <div><b id="f-p">13 g</b><i class="dot" style="background:#2F8A5E"></i> 蛋白质</div>
+              <div><b id="f-f">7 g</b><i class="dot" style="background:#F2B23A"></i> 脂肪</div>
+              <div><b id="f-c">21 g</b><i class="dot" style="background:#9CC9AE"></i> 碳水</div>
+            </div>
+          </div>
+        </div>
+        <h3 style="font-size:17px;margin-top:20px">便当里看到的食材，点一下查营养</h3>
+        <div class="ing-chips">
+          <button class="chip warn clickable" data-food="杏仁"><i class="dot" style="background:var(--tomato)"></i>杏仁</button>
+          <button class="chip clickable" data-food="橙子">橙子</button>
+          <button class="chip clickable" data-food="西兰花">西兰花</button>
+          <button class="chip clickable" data-food="鸡蛋">水煮蛋</button>
+          <button class="chip clickable" data-food="鸡胸肉">鸡胸肉</button>
+          <button class="chip clickable" data-food="番茄">樱桃番茄</button>
+          <button class="chip clickable" data-food="燕麦">全麦三明治</button>
+        </div>
+        <div class="actions" style="margin-top:24px">
+          <button class="btn primary" id="f-log-btn" data-go="review" data-toast="已带入食物名称，可以直接记下这餐"><svg class="i"><use href="#i-pen"/></svg>记下这餐</button>
+          <button class="btn" data-go="me">修改我的过敏清单</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 4. 饮食计划 ===================== -->
+  <section class="screen" id="plan">
+    <div class="topbar">
+      <div><p class="date">12 月 14 日至 20 日</p><h1>这周吃什么</h1></div>
+      <div class="row"><button class="btn" data-toast="已复制上周菜单到草稿">复制上周</button><button class="btn primary" data-toast="打开新建单餐/周计划编辑器"><svg class="i"><use href="#i-plus"/></svg>新建计划</button></div>
+    </div>
+    <div class="weekstrip" id="weekstrip">
+      <button class="wday" data-day="0"><small>周一</small><b>14</b><div class="pips"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i></div></button>
+      <button class="wday" data-day="1"><small>周二</small><b>15</b><div class="pips"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i><i></i></div></button>
+      <button class="wday" data-day="2"><small>周三</small><b>16</b><div class="pips"><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i><i style="background:#2F8A5E"></i></div></button>
+      <button class="wday" data-day="3"><small>周四</small><b>17</b><div class="pips"><i style="background:#2F8A5E"></i><i style="background:#F2B23A"></i><i></i></div></button>
+      <button class="wday" data-day="4"><small>今天</small><b>18</b><div class="pips"><i style="background:#2F8A5E"></i><i style="background:#F2B23A"></i><i></i></div></button>
+      <button class="wday sel" data-day="5"><small>周六</small><b>19</b><div class="pips"><i style="background:#F2B23A"></i><i style="background:#F2B23A"></i><i style="background:#fff"></i></div></button>
+      <button class="wday" data-day="6"><small>周日</small><b>20</b><div class="pips"><i></i><i></i><i></i></div></button>
+    </div>
+    <div class="plan-layout">
+      <div class="panel">
+        <div class="between"><h2 id="plan-day-title">12 月 19 日，周六</h2><span class="tag ok" id="plan-day-tag">2 顿生效中</span></div>
+        <div id="plan-day-rows">
+          <div class="meal-row">
+            <div class="slot"><div class="bowl" style="background:var(--yolk-soft)"><svg class="i" style="color:#B37A0E"><use href="#i-leaf"/></svg></div>早餐</div>
+            <div><h3>燕麦牛奶杯 + 香蕉</h3><p>燕麦 50g，牛奶 250ml</p></div>
+            <span class="tag ok">生效中</span>
+          </div>
+          <div class="meal-row replaced">
+            <div class="slot"><div class="bowl" style="background:#EEF1EC"><svg class="i" style="color:#9AA8A0"><use href="#i-leaf"/></svg></div>午餐</div>
+            <div><h3>鸡肉饭</h3><p>已被下面的新安排替换，不再计入采购清单</p></div>
+            <span class="tag gray">已替换</span>
+          </div>
+          <div class="meal-row">
+            <div class="slot"><div class="bowl" style="background:var(--celadon)"><svg class="i" style="color:var(--leaf)"><use href="#i-leaf"/></svg></div>午餐</div>
+            <div><h3>香煎鸡胸沙拉</h3><p>鸡胸肉 150g，生菜，樱桃番茄</p></div>
+            <span class="tag ok">生效中</span>
+          </div>
+          <div class="meal-row">
+            <div class="slot"><div class="bowl" style="background:#F3F6F2;border:2px dashed #C9D8CC"><svg class="i" style="color:#9AB0A1"><use href="#i-plus"/></svg></div>晚餐</div>
+            <div><h3 style="color:var(--muted);font-weight:600">还没安排</h3><p>可以从常吃的菜里挑一个</p></div>
+            <button class="btn small" data-toast="可以添加 12 月 19 日晚餐安排">添加</button>
+          </div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="between"><h2><svg class="i"><use href="#i-cart"/></svg>采购清单</h2><span class="tag plan">缺 3 样</span></div>
+        <p class="sub">已按当前生效餐次扣除家里库存（只读核对）</p>
+        <div style="margin-top:10px">
+          <div class="shop-item"><strong>鸡胸肉</strong><span>还需 150g</span><div class="bar"><i style="width:0"></i></div></div>
+          <div class="shop-item"><strong>牛腩</strong><span>还需 300g</span><div class="bar"><i style="width:40%;background:#F2B23A"></i></div></div>
+          <div class="shop-item"><strong>生菜</strong><span>还需 1 颗</span><div class="bar"><i style="width:0"></i></div></div>
+          <div class="shop-item"><strong>燕麦</strong><span style="color:var(--leaf);font-weight:600">家里够</span><div class="bar"><i style="width:100%;background:#2F8A5E"></i></div></div>
+          <div class="shop-item"><strong>牛奶</strong><span style="color:var(--leaf);font-weight:600">家里够</span><div class="bar"><i style="width:100%;background:#2F8A5E"></i></div></div>
+        </div>
+        <button class="btn primary" style="width:100%;margin-top:16px" data-toast="采购清单已复制，可直接发给家人或微信收藏">复制采购清单</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== 5. 食材库存 ===================== -->
+  <section class="screen" id="pantry">
+    <div class="topbar">
+      <div><p class="date">共 9 样，2 样快到期</p><h1>食材库存</h1></div>
+      <button class="btn primary" data-toast="打开新增库存批次表单"><svg class="i"><use href="#i-plus"/></svg>添加食材</button>
+    </div>
+    <div class="shelves">
+      <div class="panel shelf">
+        <h2>冷藏<small>5 样</small></h2>
+        <div class="inv"><div class="food" style="background:var(--tomato-soft);color:#9B2A1F">奶</div><div><h3>纯牛奶</h3><div class="life"><i style="width:12%;background:var(--tomato)"></i></div><p style="font-size:14px;color:#9B2A1F;margin-top:4px">明天到期</p></div><div class="qty">2<small>盒</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--yolk-soft);color:#7A5208">菠</div><div><h3>菠菜</h3><div class="life"><i style="width:28%;background:var(--yolk)"></i></div><p style="font-size:14px;color:#7A5208;margin-top:4px">还剩 2 天</p></div><div class="qty">300<small>g</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--celadon);color:var(--leaf-deep)">蛋</div><div><h3>鸡蛋</h3><div class="life"><i style="width:70%;background:#2F8A5E"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">还剩 6 天</p></div><div class="qty">8<small>个</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--celadon);color:var(--leaf-deep)">茄</div><div><h3>番茄</h3><div class="life"><i style="width:60%;background:#2F8A5E"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">还剩 5 天</p></div><div class="qty">4<small>个</small></div></div>
+        <div class="inv"><div class="food" style="background:#EEF1EC;color:var(--muted)">肉</div><div><h3>牛腩</h3><div class="life"><i style="width:50%;background:#9CC9AE"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">数量不确定（不自动当成 0）</p></div><div class="qty">?<small>不确定</small></div></div>
+      </div>
+      <div class="panel shelf">
+        <h2>常温<small>4 样</small></h2>
+        <div class="inv"><div class="food" style="background:var(--celadon);color:var(--leaf-deep)">麦</div><div><h3>燕麦片</h3><div class="life"><i style="width:92%;background:#2F8A5E"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">还剩 3 个月</p></div><div class="qty">800<small>g</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--celadon);color:var(--leaf-deep)">面</div><div><h3>挂面</h3><div class="life"><i style="width:88%;background:#2F8A5E"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">还剩 5 个月</p></div><div class="qty">2<small>包</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--celadon);color:var(--leaf-deep)">米</div><div><h3>大米</h3><div class="life"><i style="width:95%;background:#2F8A5E"></i></div><p style="font-size:14px;color:var(--muted);margin-top:4px">还剩 8 个月</p></div><div class="qty">5<small>kg</small></div></div>
+        <div class="inv"><div class="food" style="background:var(--yolk-soft);color:#7A5208">蕉</div><div><h3>香蕉</h3><div class="life"><i style="width:30%;background:var(--yolk)"></i></div><p style="font-size:14px;color:#7A5208;margin-top:4px">还剩 3 天</p></div><div class="qty">3<small>根</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 6. 饮食回顾 ===================== -->
+  <section class="screen" id="review">
+    <div class="topbar">
+      <div><p class="date" id="rev-range">12 月 14 日至 20 日</p><h1>这周吃得怎么样</h1></div>
+      <div class="seg" id="rev-seg"><button data-period="day">今天</button><button class="on" data-period="week">本周</button><button data-period="month">本月</button></div>
+    </div>
+    <div class="review-top">
+      <div class="panel star">
+        <svg width="148" height="148" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/><circle id="rev-ring" cx="75" cy="75" r="62" fill="none" stroke="#F2B23A" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="78" transform="rotate(-90 75 75)"/><text id="rev-star" x="75" y="88" text-anchor="middle" fill="#fff" font-size="44" font-weight="700" style="font-family:Bahnschrift,sans-serif">4</text></svg>
+        <h2 style="font-size:20px;justify-content:center;color:#fff">个小目标做到了</h2>
+        <p id="rev-star-sub">本周定了 5 个，反馈了 5 个</p>
+      </div>
+      <div class="panel">
+        <div class="between"><h2>计划和实际</h2><div class="legend"><span><i class="dot" style="background:#F2B23A"></i>计划</span><span><i class="dot" style="background:#2F8A5E"></i>实际记录</span></div></div>
+        <div class="chart-box">
+          <div class="chart-guides"><span>3 顿</span><span>2 顿</span><span>1 顿</span><span>0</span></div>
+          <div class="chart" id="rev-chart">
+            <div class="col"><i style="height:68%;background:#F2B23A"></i><i style="height:100%;background:#2F8A5E"></i></div>
+            <div class="col"><i style="height:66%;background:#F2B23A"></i><i style="height:66%;background:#2F8A5E"></i></div>
+            <div class="col"><i style="height:100%;background:#F2B23A"></i><i style="height:100%;background:#2F8A5E"></i></div>
+            <div class="col"><i style="height:66%;background:#F2B23A"></i><i style="height:66%;background:#2F8A5E"></i></div>
+            <div class="col"><i style="height:66%;background:#F2B23A"></i><i style="height:34%;background:#2F8A5E"></i></div>
+            <div class="col"><i style="height:66%;background:#EEE0B8"></i><i style="height:5%;background:#E1E8E0"></i></div>
+            <div class="col"><i style="height:5%;background:#EEE6CF"></i><i style="height:5%;background:#E1E8E0"></i></div>
+          </div>
+          <div class="chart-x"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span style="color:var(--leaf);font-weight:700">今天</span><span>周六</span><span>周日</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="num" id="st-rec" style="color:var(--leaf)">11</b><span>顿已记录</span></div>
+      <div class="stat"><b class="num" id="st-plan" style="color:#B37A0E">8</b><span>顿按计划吃</span></div>
+      <div class="stat"><b class="num" id="st-unk" style="color:var(--muted)">3</b><span>顿还没填份量</span></div>
+    </div>
+    <div class="panel tl">
+      <div class="between"><h2>最近几顿</h2><button class="btn small" data-toast="打开快速记餐表单"><svg class="i"><use href="#i-pen"/></svg>补记一餐</button></div>
+      <div class="tl-item" style="color:#F2B23A"><div class="when">今天<small>午餐</small></div><i class="pin" style="background:#F2B23A"></i><div><h3>计划：香煎鸡胸沙拉</h3><p>还没记录实际吃了什么</p></div><button class="btn small" data-toast="已按计划预填：今天午餐 · 香煎鸡胸沙拉">按计划记下</button></div>
+      <div class="tl-item" style="color:#2F8A5E"><div class="when">今天<small>早餐</small></div><i class="pin" style="background:#2F8A5E"></i><div><h3>燕麦牛奶杯</h3><p>和计划一致，1 份</p></div><span class="tag ok">已对上</span></div>
+      <div class="tl-item" style="color:#6D4C9A"><div class="when">昨天<small>晚餐</small></div><i class="pin" style="background:#6D4C9A"></i><div><h3>番茄炒蛋盖饭</h3><p>计划外，小目标“先吃几口菜”做到了</p></div><span class="tag plum">计划外</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== 7. 设置 ===================== -->
+  <section class="screen" id="me">
+    <div class="topbar">
+      <div><p class="date">饮食偏好、站内提醒与本地数据管理</p><h1>设置</h1></div>
+      <button class="btn" data-toast="已生成本地 JSON 导出文件">导出我的数据</button>
+    </div>
+    <div class="profile-grid">
+      <div class="panel" style="border-color:#F3C6BE">
+        <div class="between"><h2><svg class="i" style="color:var(--tomato)"><use href="#i-shield"/></svg>过敏和忌口</h2><button class="btn ghost small" data-toast="修改过敏后会同步提醒重新核对未来计划">修改</button></div>
+        <p class="sub">所有推荐和拍照识图都会先避开这些</p>
+        <div class="pref"><span class="chip warn">花生</span><span class="chip warn">坚果</span><span class="chip yolk">不吃猪肉</span><span class="chip line">不爱吃香菜</span></div>
+      </div>
+      <div class="panel">
+        <div class="between"><h2><svg class="i"><use href="#i-leaf"/></svg>口味和习惯</h2><button class="btn ghost small" data-toast="可调整常吃菜系、口味和饮食目标">修改</button></div>
+        <p class="sub">用来给选项排先后</p>
+        <div class="pref"><span class="chip">酸甜</span><span class="chip">清淡</span><span class="chip">川菜</span><span class="chip">常点外卖</span><span class="chip plum">想多吃蔬菜</span></div>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <h2><svg class="i"><use href="#i-bell"/></svg>记忆和提醒</h2>
+        <div class="consent"><div><strong>选餐时参考以前的反馈</strong><span>比如你说过排队太久，下次会把出餐快的排前面</span></div><button class="switch" aria-pressed="true" aria-label="参考以前的反馈"></button></div>
+        <div class="consent"><div><strong>首页提醒临期食材和小目标</strong><span>每天最多一条，连续两次没理会就暂停</span></div><button class="switch" aria-pressed="true" aria-label="首页提醒"></button></div>
+        <div class="consent"><div><strong>汇总用餐记录，生成饮食回顾</strong><span>关闭后原来的记录仍会保留</span></div><button class="switch" aria-pressed="true" aria-label="生成饮食回顾"></button></div>
+      </div>
+      <div class="panel" style="grid-column:1/-1">
+        <div class="data-bar">
+          <div><h2>数据与隐私</h2><p class="sub">所有数据保存在本地，随时可以一键导出或彻底清空。</p></div>
+          <div class="row">
+            <button class="btn small" data-toast="已导出全部档案、计划、库存与用餐记录">导出 JSON</button>
+            <button class="btn danger small" data-toast="实际运行中会弹出二次确认窗口后再清空">清空全部数据</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')]
+const navs=[...document.querySelectorAll('.nav button, .side-bottom-nav button')]
+const toastEl=document.getElementById('toast')
+let toastTimer=0
+function notify(msg){
+  toastEl.textContent=msg;toastEl.classList.add('show')
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)
+}
+function go(id){
+  if(!document.getElementById(id))id='today'
+  screens.forEach(s=>s.classList.toggle('on',s.id===id))
+  const navId=id==='choose'?'today':id
+  navs.forEach(b=>{if(b.dataset.go===navId)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+  if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)
+  window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'today'))
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go]')
+  if(t)go(t.dataset.go)
+  const msg=e.target.closest('[data-toast]')
+  if(msg)notify(msg.dataset.toast)
+})
+document.querySelectorAll('.switch').forEach(s=>s.addEventListener('click',()=>{
+  s.classList.toggle('off');const on=!s.classList.contains('off')
+  s.setAttribute('aria-pressed',String(on));notify(on?'已开启':'已关闭')
+}))
+
+/* 今天：快捷提问与发送 */
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('home-input').value=b.dataset.prompt
+  document.getElementById('chat-user-msg').textContent=b.dataset.prompt
+  go('choose')
+}))
+document.getElementById('home-send').addEventListener('click',()=>{
+  const val=document.getElementById('home-input').value.trim()
+  if(val)document.getElementById('chat-user-msg').textContent=val
+  go('choose')
+})
+
+/* 今天：确认午餐 -> 实时更新餐盘与周进度 */
+let pendingCount=2
+function updatePendingBadge(){
+  const badge=document.getElementById('pending-badge')
+  badge.textContent=pendingCount?pendingCount+' 件':'都处理完了'
+  badge.className=pendingCount?'tag plan':'tag ok'
+}
+function markLunchDone(recorded){
+  document.getElementById('pending-lunch-wrap').innerHTML=
+    `<p style="margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--celadon);color:var(--leaf-deep);font-size:15px">${recorded?'已记下今天午餐：香煎鸡胸沙拉。':'已关闭这条待补记。'}</p>`
+  pendingCount=Math.max(0,pendingCount-1);updatePendingBadge()
+  if(recorded){
+    document.getElementById('lunch-arc').setAttribute('fill','#2F8A5E')
+    document.getElementById('lunch-t1').setAttribute('fill','#fff')
+    document.getElementById('lunch-t2').setAttribute('fill','#E1F2E7')
+    document.getElementById('lunch-t3').setAttribute('fill','#CFE9D9')
+    document.getElementById('lunch-t3').textContent='已记录'
+    document.getElementById('plate-count').textContent='2/3'
+    document.getElementById('plate-status').textContent='还差 1 顿'
+    document.getElementById('today-bar-lunch').style.background='#2F8A5E'
+    document.getElementById('week-rec-count').textContent='12'
+    notify('午餐已记下，今天的餐盘更新为 2/3')
+  }else{notify('这次不记，已从待补记移除')}
+}
+document.getElementById('confirm-lunch').addEventListener('click',()=>markLunchDone(true))
+document.getElementById('dismiss-lunch').addEventListener('click',()=>markLunchDone(false))
+document.getElementById('sec-lunch').addEventListener('click',()=>document.getElementById('pending-panel').scrollIntoView({behavior:'smooth',block:'center'}))
+
+/* 今天：小目标反馈 */
+document.getElementById('micro-btn').addEventListener('click',()=>{
+  document.getElementById('micro-choices').classList.toggle('open')
+})
+document.querySelectorAll('[data-micro]').forEach(b=>b.addEventListener('click',()=>{
+  const val=b.dataset.micro
+  document.getElementById('micro-sub').textContent='已反馈：'+val+'（计入本周回顾）'
+  document.getElementById('micro-choices').classList.remove('open')
+  document.getElementById('micro-btn').style.display='none'
+  document.getElementById('micro-arc').setAttribute('stroke-dashoffset','0')
+  document.getElementById('micro-txt').textContent='✓'
+  pendingCount=Math.max(0,pendingCount-1);updatePendingBadge()
+  notify('小目标反馈已保存：'+val)
+}))
+
+/* 帮我选餐：选定菜品 */
+document.querySelectorAll('.pick-btn').forEach(b=>b.addEventListener('click',()=>{
+  const dish=b.dataset.dish
+  const coach=!document.getElementById('choose-coach').classList.contains('off')
+  document.querySelectorAll('.offer').forEach(c=>c.classList.toggle('picked',c.dataset.dish===dish))
+  document.getElementById('pick-confirm-title').textContent='已选定：'+dish+(coach?'（含小目标跟踪）':'')
+  document.getElementById('pick-confirm-sub').textContent=coach?'已开启 24 小时小目标反馈窗口，吃过后再来打卡。':'已加入首页待补记，吃过之后再由你确认实际吃了什么。'
+  document.getElementById('pick-confirm').classList.add('show')
+  notify('已选定晚餐：'+dish)
+}))
+
+/* 食品核对：点击食材胶囊或常见食物，实时切换营养与过敏卡片 */
+const foods={
+  bento:{title:'水果鸡胸便当',sub:'菜品照片，图片识别结果，请对照实物',blocked:true,badge:'含你的过敏原',at:'看到了杏仁，属于坚果',ab:'你的过敏清单里有“坚果”，建议把杏仁挑出来，或者换一份。',kcal:186,p:13,f:7,c:21,btn:'挑掉杏仁后记下这餐'},
+  '杏仁':{title:'杏仁（生）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:true,badge:'过敏/忌口冲突',at:'属于你避开的“坚果”类',ab:'已按你的过敏清单拦截，不建议食用或直接加入记录。',kcal:579,p:21.2,f:49.9,c:21.6,btn:''},
+  '鸡胸肉':{title:'鸡胸肉（去皮熟）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'高蛋白低脂，适合作为减脂或健身主蛋白来源。',kcal:165,p:31.0,f:3.6,c:0,btn:'记下鸡胸肉'},
+  '西兰花':{title:'西兰花（生）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'低热量、富含膳食纤维与维生素 C，适合做配菜加量。',kcal:34,p:2.8,f:0.4,c:6.6,btn:'记下西兰花'},
+  '鸡蛋':{title:'鸡蛋（水煮）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'蛋白与脂肪均衡；如果你对蛋类过敏，请在偏好中添加“鸡蛋”。',kcal:155,p:12.6,f:10.6,c:1.1,btn:'记下鸡蛋'},
+  '燕麦':{title:'燕麦片（干）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'富含可溶性膳食纤维，适合搭配牛奶或酸奶作早餐。',kcal:379,p:13.2,f:6.5,c:67.7,btn:'记下燕麦'},
+  '牛奶':{title:'全脂纯牛奶',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'注意查看家里冷藏纯牛奶的到期日（明天到期）。',kcal:61,p:3.2,f:3.3,c:4.8,btn:'记下牛奶'},
+  '橙子':{title:'甜橙（鲜果）',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'低脂清爽，维生素 C 丰富，适合餐后或加餐。',kcal:47,p:0.9,f:0.1,c:11.8,btn:'记下橙子'},
+  '番茄':{title:'樱桃番茄',sub:'USDA 基础食品营养库 · 每 100g 参考',blocked:false,badge:'未见冲突',at:'未见你的过敏原或忌口食材',ab:'热量低，适合直接当配菜或拌沙拉。',kcal:18,p:0.9,f:0.2,c:3.9,btn:'记下番茄'}
+}
+function showFood(key){
+  const d=foods[key]||foods['燕麦']
+  document.getElementById('f-title').textContent=d.title
+  document.getElementById('f-sub').textContent=d.sub
+  const badge=document.getElementById('f-badge')
+  badge.className='tag '+(d.blocked?'bad':'ok')
+  badge.innerHTML=`<svg class="i" style="width:16px;height:16px"><use href="#${d.blocked?'i-alert':'i-shield'}"/></svg>${d.badge}`
+  const al=document.getElementById('f-alert')
+  al.className='alert-strip'+(d.blocked?'':' safe')
+  document.getElementById('f-alert-icon').innerHTML=`<use href="#${d.blocked?'i-alert':'i-check'}"/>`
+  document.getElementById('f-alert-title').textContent=d.at
+  document.getElementById('f-alert-body').textContent=d.ab
+  document.getElementById('f-kcal').innerHTML=`${d.kcal}<small>千卡</small>`
+  document.getElementById('f-p').textContent=d.p+' g'
+  document.getElementById('f-f').textContent=d.f+' g'
+  document.getElementById('f-c').textContent=d.c+' g'
+  const total=Math.max(1,d.p+d.f+d.c)
+  document.getElementById('m-p').style.flex=Math.max(4,Math.round(d.p/total*100))
+  document.getElementById('m-f').style.flex=Math.max(4,Math.round(d.f/total*100))
+  document.getElementById('m-c').style.flex=Math.max(4,Math.round(d.c/total*100))
+  const logBtn=document.getElementById('f-log-btn')
+  if(d.btn){logBtn.style.display='inline-flex';logBtn.innerHTML=`<svg class="i"><use href="#i-pen"/></svg>${d.btn}`}
+  else{logBtn.style.display='none'}
+  document.querySelectorAll('[data-food]').forEach(el=>el.classList.toggle('active',el.dataset.food===key))
+}
+document.querySelectorAll('[data-food]').forEach(el=>el.addEventListener('click',()=>showFood(el.dataset.food)))
+document.getElementById('food-search-btn').addEventListener('click',()=>{
+  const q=document.getElementById('food-q').value.trim()
+  if(foods[q])showFood(q);else{showFood('燕麦');notify('演示原型内置 9 种样例，已展示燕麦参考资料')}
+})
+
+/* 饮食计划：切换日期 */
+const planDays=[
+  {title:'12 月 14 日，周一',tag:'3 顿已完成',meals:[['早餐','燕麦牛奶杯','50g 燕麦 + 250ml 牛奶','ok','已记录'],['午餐','清炒西兰花鸡胸','鸡胸肉 150g + 西兰花 200g','ok','已记录'],['晚餐','番茄鸡蛋面','挂面 1 把 + 鸡蛋 2 个','ok','已记录']]},
+  {title:'12 月 15 日，周二',tag:'2 顿已完成',meals:[['早餐','牛奶 + 水煮蛋','纯牛奶 1 盒 + 鸡蛋 1 个','ok','已记录'],['午餐','香煎鸡胸饭','鸡胸肉 150g + 米饭 1 份','ok','已记录']]},
+  {title:'12 月 16 日，周三',tag:'3 顿已完成',meals:[['早餐','全麦吐司 + 牛奶','全麦吐司 2 片','ok','已记录'],['午餐','番茄牛腩面','牛腩 150g + 番茄 2 个','ok','已记录'],['晚餐','清蒸鲈鱼配青菜','清淡低油','ok','已记录']]},
+  {title:'12 月 17 日，周四',tag:'2 顿生效中',meals:[['早餐','燕麦酸奶碗','燕麦 40g + 蓝莓','ok','已记录'],['午餐','菌菇鸡肉饭','鸡腿肉去皮 150g','plan','待记录']]},
+  {title:'12 月 18 日，今天',tag:'2 顿生效中',meals:[['早餐','燕麦牛奶杯','燕麦 50g + 牛奶 250ml','ok','已记录'],['午餐','香煎鸡胸沙拉','12:10 已选定，待确认记录','plan','待确认']]},
+  null,
+  {title:'12 月 20 日，周日',tag:'尚未安排',meals:[]}
+]
+const satHTML=document.getElementById('plan-day-rows').innerHTML
+document.querySelectorAll('#weekstrip .wday').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('#weekstrip .wday').forEach(b=>b.classList.remove('sel'))
+  btn.classList.add('sel')
+  const idx=Number(btn.dataset.day)
+  if(idx===5){
+    document.getElementById('plan-day-title').textContent='12 月 19 日，周六'
+    document.getElementById('plan-day-tag').textContent='2 顿生效中'
+    document.getElementById('plan-day-rows').innerHTML=satHTML;return
+  }
+  const d=planDays[idx]
+  document.getElementById('plan-day-title').textContent=d.title
+  document.getElementById('plan-day-tag').textContent=d.tag
+  document.getElementById('plan-day-rows').innerHTML=d.meals.length?d.meals.map(([slot,name,desc,cls,st])=>
+    `<div class="meal-row"><div class="slot"><div class="bowl" style="background:var(--celadon)"><svg class="i" style="color:var(--leaf)"><use href="#i-leaf"/></svg></div>${slot}</div><div><h3>${name}</h3><p>${desc}</p></div><span class="tag ${cls}">${st}</span></div>`
+  ).join(''):`<div style="padding:36px 0;text-align:center;color:var(--muted)"><p style="font-size:17px;margin-bottom:14px">这天还没安排餐食</p><button class="btn primary small" data-toast="可以为周日添加新的餐食计划">安排这一天</button></div>`
+}))
+
+/* 饮食回顾：今天 / 本周 / 本月切换 */
+const revData={
+  day:{range:'12 月 18 日，星期五',star:'1',sub:'今天定了 1 个，做到了 1 个',offset:'0',rec:'1',plan:'1',unk:'0'},
+  week:{range:'12 月 14 日至 20 日',star:'4',sub:'本周定了 5 个，反馈了 5 个',offset:'78',rec:'11',plan:'8',unk:'3'},
+  month:{range:'2026 年 12 月',star:'14',sub:'本月定了 17 个，反馈了 16 个',offset:'68',rec:'42',plan:'31',unk:'6'}
+}
+document.querySelectorAll('#rev-seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#rev-seg button').forEach(x=>x.classList.remove('on'))
+  b.classList.add('on')
+  const d=revData[b.dataset.period]
+  document.getElementById('rev-range').textContent=d.range
+  document.getElementById('rev-star').textContent=d.star
+  document.getElementById('rev-star-sub').textContent=d.sub
+  document.getElementById('rev-ring').setAttribute('stroke-dashoffset',d.offset)
+  document.getElementById('st-rec').textContent=d.rec
+  document.getElementById('st-plan').textContent=d.plan
+  document.getElementById('st-unk').textContent=d.unk
+}))
+
+go(location.hash.slice(1)||'today')
+</script>
+</body>
+</html>

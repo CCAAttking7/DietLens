@@ -1,0 +1,76 @@
+@import './app-shell.css';
+@import './onboarding.css';
+@import './workspace.css';
+
+:root {
+  font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size: 15px;
+  color: #1c362e;
+  --ink: #1c362e;
+  --muted: #62726a;
+  --green: #196148;
+  --deep: #104831;
+  --soft: #e6f1e4;
+  --line: #dce5dc;
+  --paper: #fcfdf9;
+  --wash: #f2f6ef;
+  background: var(--paper);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+* {box-sizing:border-box}
+html,body,#root {height:100%;margin:0}
+body {overflow:hidden}
+[hidden] {display:none!important}
+:where(h1,h2,h3,p,ul,dl,dd) {margin:0;overflow-wrap:anywhere}
+h1,h2,h3 {font-weight:650;line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+h1 {font-size:clamp(28px,3vw,36px);margin-bottom:26px}
+h2 {font-size:20px}
+h3 {font-size:17px}
+p {color:var(--muted);font-size:14px;line-height:1.75}
+:where(button,input,textarea,select) {font:inherit;color:inherit;min-width:0}
+:where(button) {display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;background:white;border:1px solid var(--line);border-radius:11px;
+  padding:0 16px;min-height:44px;font-size:14px;line-height:1.5;
+  transition:background .16s,border-color .16s,color .16s,box-shadow .16s}
+:where(button:not(:disabled)):hover {background:var(--soft);border-color:#b4cfb9}
+button:disabled, input:disabled, select:disabled {opacity:.55;cursor:default}
+button svg {flex:none}
+:where(input:not([type=checkbox],[type=radio]),select,textarea) {
+  display:block;width:100%;min-height:46px;padding:10px 13px;border:1px solid #d4dfd5;
+  border-radius:11px;background:white;color:var(--ink);font-size:15px;line-height:1.55;
+}
+:where(input,textarea)::placeholder {color:#738178}
+input:is([type=radio],[type=checkbox]) {width:18px;height:18px;flex:none;margin:0 5px 0 0;accent-color:var(--green);vertical-align:middle}
+label {display:block;min-width:0;font-size:14px;font-weight:500}
+label :is(input:not([type=checkbox],[type=radio]),select,textarea) {margin-top:7px;font-weight:400}
+fieldset {border:0;padding:0;min-width:0;margin:0}
+legend {padding:0}
+:focus-visible {outline:3px solid #398364;outline-offset:3px}
+summary {cursor:pointer;color:var(--green);font-size:14px;padding-block:10px}
+:where(.primary-action, .plan-form>button, .inventory-form button[type=submit], .search-form>button, .review-card button:not(.secondary),.composer button) {
+  color:white;background:var(--green);border-color:transparent;font-weight:550;padding:0 22px
+}
+:where(.primary-action, .plan-form>button, .inventory-form button[type=submit], .search-form>button, .review-card button:not(.secondary), .composer button):not(:disabled):hover {background:var(--deep);border-color:transparent}
+.secondary {background:var(--wash);color:var(--ink);border-color:var(--line)}
+.plain-btn, .icon-btn, .quiet-button {background:transparent;border:0;padding:0 5px;color:var(--green)}
+.icon-btn {width:44px;min-width:44px;border-radius:50%;color:var(--muted)}
+.plain-btn:hover,.quiet-button:hover {color:var(--deep);background:transparent;text-decoration:underline;text-underline-offset:4px}
+.button-row {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.notice,.error,[role=alert] {margin:16px 0;background:#f7f3e2;border-radius:10px;padding:11px 15px;color:#614f23;font-size:14px}
+.error-state button + button,.empty-state button + button {margin-left:8px}
+.error-state,.result-summary,.field-help,.busy-note {margin:14px 0;color:var(--muted);font-size:13px}
+.eyebrow {color:var(--green);margin-bottom:5px;font-weight:550;font-size:13px}
+.sr-only {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.loading-shell,.auth-shell {height:100dvh;display:grid;align-content:center;justify-items:center;padding:24px;overflow:auto}
+.auth-card {width:min(420px,100%);display:grid;gap:16px}
+.auth-card h1 {margin:0}
+.auth-card button {margin-top:16px}
+@media (max-width:680px) {
+  :where(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px}
+  h1 {margin-bottom:20px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

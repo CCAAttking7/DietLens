@@ -1,0 +1,562 @@
+[
+  {
+    "name": "燕麦片（干）",
+    "aliases": ["燕麦", "燕麦片", "oats", "rolled oats"],
+    "source_id": "173904",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173904/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 379,
+      "proteins_100g": 13.15,
+      "fat_100g": 6.52,
+      "carbohydrates_100g": 67.7
+    },
+    "allergens": []
+  },
+  {
+    "name": "鸡蛋（全蛋，生）",
+    "aliases": ["鸡蛋", "全蛋", "水煮蛋", "egg"],
+    "source_id": "171287",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 143,
+      "proteins_100g": 12.56,
+      "fat_100g": 9.51,
+      "carbohydrates_100g": 0.72
+    },
+    "allergens": ["egg"]
+  },
+  {
+    "name": "全脂牛奶",
+    "aliases": ["牛奶", "全脂奶", "纯牛奶", "milk"],
+    "source_id": "171265",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 61,
+      "proteins_100g": 3.15,
+      "fat_100g": 3.25,
+      "carbohydrates_100g": 4.8
+    },
+    "allergens": ["milk"]
+  },
+  {
+    "name": "豆腐（硫酸钙凝固）",
+    "aliases": ["豆腐", "北豆腐", "老豆腐", "tofu"],
+    "source_id": "172475",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172475/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 144,
+      "proteins_100g": 17.27,
+      "fat_100g": 8.72,
+      "carbohydrates_100g": 2.78
+    },
+    "allergens": ["soy"]
+  },
+  {
+    "name": "白米饭（熟，长粒）",
+    "aliases": ["米饭", "白米饭", "大米饭", "white rice", "rice"],
+    "source_id": "168878",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 130,
+      "proteins_100g": 2.69,
+      "fat_100g": 0.28,
+      "carbohydrates_100g": 28.17
+    },
+    "allergens": []
+  },
+  {
+    "name": "糙米饭（熟，长粒）",
+    "aliases": ["糙米", "糙米饭", "杂粮饭", "brown rice"],
+    "source_id": "169704",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169704/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 123,
+      "proteins_100g": 2.74,
+      "fat_100g": 0.97,
+      "carbohydrates_100g": 25.58
+    },
+    "allergens": []
+  },
+  {
+    "name": "红薯（生）",
+    "aliases": ["红薯", "地瓜", "番薯", "sweet potato"],
+    "source_id": "168482",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168482/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 86,
+      "proteins_100g": 1.57,
+      "fat_100g": 0.05,
+      "carbohydrates_100g": 20.12
+    },
+    "allergens": []
+  },
+  {
+    "name": "土豆（带皮，生）",
+    "aliases": ["土豆", "马铃薯", "potato", "potatoes"],
+    "source_id": "170026",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 77,
+      "proteins_100g": 2.05,
+      "fat_100g": 0.09,
+      "carbohydrates_100g": 17.49
+    },
+    "allergens": []
+  },
+  {
+    "name": "全麦面包",
+    "aliases": ["面包", "全麦吐司", "全麦面包", "whole wheat bread", "bread"],
+    "source_id": "172688",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172688/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 252,
+      "proteins_100g": 12.45,
+      "fat_100g": 3.5,
+      "carbohydrates_100g": 42.71
+    },
+    "allergens": ["wheat", "gluten"]
+  },
+  {
+    "name": "全麦意面（熟）",
+    "aliases": ["意面", "全麦面条", "面条", "pasta", "whole wheat pasta"],
+    "source_id": "168910",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168910/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 149,
+      "proteins_100g": 5.99,
+      "fat_100g": 1.71,
+      "carbohydrates_100g": 30.07
+    },
+    "allergens": ["wheat", "gluten"]
+  },
+  {
+    "name": "甜玉米（黄玉米，生）",
+    "aliases": ["玉米", "甜玉米", "玉米棒", "sweet corn", "corn"],
+    "source_id": "169998",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 86,
+      "proteins_100g": 3.27,
+      "fat_100g": 1.35,
+      "carbohydrates_100g": 18.7
+    },
+    "allergens": []
+  },
+  {
+    "name": "鸡胸肉（去皮去骨，生）",
+    "aliases": ["鸡胸肉", "鸡肉", "鸡胸", "chicken breast", "chicken"],
+    "source_id": "171077",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 120,
+      "proteins_100g": 22.5,
+      "fat_100g": 2.62,
+      "carbohydrates_100g": 0
+    },
+    "allergens": []
+  },
+  {
+    "name": "瘦牛肉末（95% 瘦，生）",
+    "aliases": ["牛肉", "瘦牛肉", "牛肉末", "lean beef", "beef"],
+    "source_id": "171790",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171790/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 137,
+      "proteins_100g": 21.41,
+      "fat_100g": 5,
+      "carbohydrates_100g": 0
+    },
+    "allergens": []
+  },
+  {
+    "name": "猪里脊（纯瘦，生）",
+    "aliases": ["猪肉", "瘦猪肉", "猪里脊", "里脊肉", "pork tenderloin", "pork"],
+    "source_id": "168249",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168249/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 109,
+      "proteins_100g": 20.95,
+      "fat_100g": 2.17,
+      "carbohydrates_100g": 0
+    },
+    "allergens": []
+  },
+  {
+    "name": "大西洋三文鱼（生）",
+    "aliases": ["三文鱼", "鲑鱼", "鱼肉", "salmon"],
+    "source_id": "175167",
+    "source_url": "https://fdc.nal.usda.gov/food-details/175167/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 208,
+      "proteins_100g": 20.42,
+      "fat_100g": 13.42,
+      "carbohydrates_100g": 0
+    },
+    "allergens": []
+  },
+  {
+    "name": "黄鳍金枪鱼（生）",
+    "aliases": ["金枪鱼", "吞拿鱼", "tuna"],
+    "source_id": "175159",
+    "source_url": "https://fdc.nal.usda.gov/food-details/175159/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 109,
+      "proteins_100g": 24.4,
+      "fat_100g": 0.49,
+      "carbohydrates_100g": 0
+    },
+    "allergens": []
+  },
+  {
+    "name": "鲜虾（生）",
+    "aliases": ["虾", "鲜虾", "虾仁", "基围虾", "shrimp", "prawn"],
+    "source_id": "175179",
+    "source_url": "https://fdc.nal.usda.gov/food-details/175179/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 85,
+      "proteins_100g": 20.1,
+      "fat_100g": 0.51,
+      "carbohydrates_100g": 0
+    },
+    "allergens": ["shellfish"]
+  },
+  {
+    "name": "原味全脂酸奶",
+    "aliases": ["酸奶", "原味酸奶", "无糖酸奶", "yogurt"],
+    "source_id": "171284",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171284/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 61,
+      "proteins_100g": 3.47,
+      "fat_100g": 3.25,
+      "carbohydrates_100g": 4.66
+    },
+    "allergens": ["milk"]
+  },
+  {
+    "name": "无糖豆浆（强化钙）",
+    "aliases": ["豆浆", "无糖豆浆", "豆奶", "soymilk", "soy milk"],
+    "source_id": "175215",
+    "source_url": "https://fdc.nal.usda.gov/food-details/175215/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 33,
+      "proteins_100g": 2.86,
+      "fat_100g": 1.61,
+      "carbohydrates_100g": 1.74
+    },
+    "allergens": ["soy"]
+  },
+  {
+    "name": "毛豆（熟）",
+    "aliases": ["毛豆", "青豆", "枝豆", "edamame"],
+    "source_id": "168411",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168411/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 121,
+      "proteins_100g": 11.91,
+      "fat_100g": 5.2,
+      "carbohydrates_100g": 8.91
+    },
+    "allergens": ["soy"]
+  },
+  {
+    "name": "扁豆（煮熟，无盐）",
+    "aliases": ["扁豆", "小扁豆", "红扁豆", "lentils"],
+    "source_id": "172421",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 116,
+      "proteins_100g": 9.02,
+      "fat_100g": 0.38,
+      "carbohydrates_100g": 20.13
+    },
+    "allergens": []
+  },
+  {
+    "name": "鹰嘴豆（煮熟，无盐）",
+    "aliases": ["鹰嘴豆", "鸡心豆", "chickpeas", "garbanzo"],
+    "source_id": "173757",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173757/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 164,
+      "proteins_100g": 8.86,
+      "fat_100g": 2.59,
+      "carbohydrates_100g": 27.42
+    },
+    "allergens": []
+  },
+  {
+    "name": "西兰花（生）",
+    "aliases": ["西兰花", "青花菜", "绿花菜", "broccoli"],
+    "source_id": "170379",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 34,
+      "proteins_100g": 2.82,
+      "fat_100g": 0.37,
+      "carbohydrates_100g": 6.64
+    },
+    "allergens": []
+  },
+  {
+    "name": "番茄（西红柿，生）",
+    "aliases": ["番茄", "西红柿", "圣女果", "tomato", "tomatoes"],
+    "source_id": "170457",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 18,
+      "proteins_100g": 0.88,
+      "fat_100g": 0.2,
+      "carbohydrates_100g": 3.89
+    },
+    "allergens": []
+  },
+  {
+    "name": "菠菜（生）",
+    "aliases": ["菠菜", "绿叶菜", "spinach"],
+    "source_id": "168462",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 23,
+      "proteins_100g": 2.86,
+      "fat_100g": 0.39,
+      "carbohydrates_100g": 3.63
+    },
+    "allergens": []
+  },
+  {
+    "name": "小白菜（青菜，生）",
+    "aliases": ["小白菜", "青菜", "油菜", "上海青", "bok choy", "pak choi"],
+    "source_id": "170390",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 13,
+      "proteins_100g": 1.5,
+      "fat_100g": 0.2,
+      "carbohydrates_100g": 2.18
+    },
+    "allergens": []
+  },
+  {
+    "name": "黄瓜（带皮，生）",
+    "aliases": ["黄瓜", "青瓜", "cucumber"],
+    "source_id": "168409",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 15,
+      "proteins_100g": 0.65,
+      "fat_100g": 0.11,
+      "carbohydrates_100g": 3.63
+    },
+    "allergens": []
+  },
+  {
+    "name": "胡萝卜（生）",
+    "aliases": ["胡萝卜", "红萝卜", "carrot", "carrots"],
+    "source_id": "170393",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 41,
+      "proteins_100g": 0.93,
+      "fat_100g": 0.24,
+      "carbohydrates_100g": 9.58
+    },
+    "allergens": []
+  },
+  {
+    "name": "卷心菜（包菜，生）",
+    "aliases": ["卷心菜", "包菜", "圆白菜", "甘蓝", "cabbage"],
+    "source_id": "169975",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 25,
+      "proteins_100g": 1.28,
+      "fat_100g": 0.1,
+      "carbohydrates_100g": 5.8
+    },
+    "allergens": []
+  },
+  {
+    "name": "白蘑菇（口蘑，生）",
+    "aliases": ["蘑菇", "口蘑", "白蘑菇", "菌菇", "mushroom", "mushrooms"],
+    "source_id": "169251",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 22,
+      "proteins_100g": 3.09,
+      "fat_100g": 0.34,
+      "carbohydrates_100g": 3.26
+    },
+    "allergens": []
+  },
+  {
+    "name": "苹果（带皮，生）",
+    "aliases": ["苹果", "红富士", "apple", "apples"],
+    "source_id": "171688",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171688/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 52,
+      "proteins_100g": 0.26,
+      "fat_100g": 0.17,
+      "carbohydrates_100g": 13.81
+    },
+    "allergens": []
+  },
+  {
+    "name": "香蕉（生）",
+    "aliases": ["香蕉", "banana", "bananas"],
+    "source_id": "173944",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 89,
+      "proteins_100g": 1.09,
+      "fat_100g": 0.33,
+      "carbohydrates_100g": 22.84
+    },
+    "allergens": []
+  },
+  {
+    "name": "橙子（生）",
+    "aliases": ["橙子", "甜橙", "脐橙", "orange", "oranges"],
+    "source_id": "169097",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169097/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 47,
+      "proteins_100g": 0.94,
+      "fat_100g": 0.12,
+      "carbohydrates_100g": 11.75
+    },
+    "allergens": []
+  },
+  {
+    "name": "草莓（生）",
+    "aliases": ["草莓", "strawberry", "strawberries"],
+    "source_id": "167762",
+    "source_url": "https://fdc.nal.usda.gov/food-details/167762/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 32,
+      "proteins_100g": 0.67,
+      "fat_100g": 0.3,
+      "carbohydrates_100g": 7.68
+    },
+    "allergens": []
+  },
+  {
+    "name": "蓝莓（生）",
+    "aliases": ["蓝莓", "blueberry", "blueberries"],
+    "source_id": "171711",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171711/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 57,
+      "proteins_100g": 0.74,
+      "fat_100g": 0.33,
+      "carbohydrates_100g": 14.49
+    },
+    "allergens": []
+  },
+  {
+    "name": "牛油果（鳄梨，生）",
+    "aliases": ["牛油果", "鳄梨", "avocado", "avocados"],
+    "source_id": "171705",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171705/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 160,
+      "proteins_100g": 2,
+      "fat_100g": 14.66,
+      "carbohydrates_100g": 8.53
+    },
+    "allergens": []
+  },
+  {
+    "name": "花生（生）",
+    "aliases": ["花生", "花生米", "落花生", "peanut", "peanuts"],
+    "source_id": "172430",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172430/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 567,
+      "proteins_100g": 25.8,
+      "fat_100g": 49.24,
+      "carbohydrates_100g": 16.13
+    },
+    "allergens": ["peanut"]
+  },
+  {
+    "name": "巴旦木（杏仁，生）",
+    "aliases": ["巴旦木", "杏仁", "坚果", "almond", "almonds"],
+    "source_id": "170567",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170567/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 579,
+      "proteins_100g": 21.15,
+      "fat_100g": 49.93,
+      "carbohydrates_100g": 21.55
+    },
+    "allergens": ["tree nuts"]
+  },
+  {
+    "name": "核桃（生）",
+    "aliases": ["核桃", "核桃仁", "坚果", "walnut", "walnuts"],
+    "source_id": "170187",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170187/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 654,
+      "proteins_100g": 15.23,
+      "fat_100g": 65.21,
+      "carbohydrates_100g": 13.71
+    },
+    "allergens": ["tree nuts"]
+  },
+  {
+    "name": "芝麻（整粒，干）",
+    "aliases": ["芝麻", "白芝麻", "黑芝麻", "sesame", "sesame seeds"],
+    "source_id": "170150",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170150/nutrients",
+    "data_version": "FoodData Central SR Legacy · 2019-04-01",
+    "nutrients": {
+      "energy-kcal_100g": 573,
+      "proteins_100g": 17.73,
+      "fat_100g": 49.67,
+      "carbohydrates_100g": 23.45
+    },
+    "allergens": ["sesame"]
+  }
+]
